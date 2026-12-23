@@ -41,7 +41,16 @@ addEventListener('keydown',e=>{keys[e.code]=true;audio.unlock();
  if(e.code==='Enter'&&state.phase==='title')startRace();
  if(e.code==='KeyR'&&state.phase==='finish'){reset();startRace();}
  if(e.code==='Space')useItem();
+ if(e.code==='KeyP'||e.code==='Escape')togglePause();
 });
+addEventListener('blur',()=>{if(state.phase==='race'&&!state.paused)togglePause(true);});
+function togglePause(auto=false){
+ if(state.phase!=='race')return;
+ state.paused=!state.paused;
+ status.textContent=state.paused?'Jeda — tekan P untuk lanjut':'Balapan lanjut';
+ if(state.paused)say(auto?'⏸ Jeda otomatis — tekan P buat lanjut':'⏸ Jeda — tekan P buat lanjut');
+ else say('▶ Lanjut! Gas sapinya!');
+}
 addEventListener('keyup',e=>keys[e.code]=false);
 canvas.addEventListener('pointerdown',e=>{audio.unlock();
  if(state.phase==='title')startRace();
@@ -75,7 +84,7 @@ function update(dt){
   if(c!==st.lastCount&&c>=1){st.lastCount=c;audio.count(false);}
   if(st.countdown<=0){st.phase='race';st.time=0;audio.count(true);say('GO! Gas sapinya!');}
   return;}
- if(st.phase!=='race')return;
+ if(st.phase!=='race'||st.paused)return;
  st.time+=dt;
  if(st.time>st.msgUntil)st.message='';
  const p=st.player,curv=curvatureAt(track,p.s);
